@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mark Attendance</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('/static/images/background.jpg') center/cover;
+      opacity: 0.1;
+      z-index: 0;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    h1 {
+      color: #667eea;
+      font-size: 2.5em;
+      margin-bottom: 15px;
+    }
+    
+    .back-link {
+      display: inline-block;
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px 20px;
+      background: rgba(102, 126, 234, 0.1);
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    
+    .back-link:hover {
+      background: rgba(102, 126, 234, 0.2);
+      transform: translateX(-5px);
+    }
+    
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .date-picker {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      border: 2px solid rgba(102, 126, 234, 0.2);
+    }
+    
+    label {
+      font-weight: 600;
+      color: #333;
+      font-size: 1.1em;
+      margin-right: 15px;
+    }
+    
+    input[type="date"] {
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1em;
+      transition: all 0.3s ease;
+    }
+    
+    input[type="date"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 20px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 1.1em;
+    }
+    
+    td {
+      background: white;
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    tr:hover td {
+      background: rgba(102, 126, 234, 0.05);
+    }
+    
+    tr:last-child td {
+      border-bottom: none;
+    }
+    
+    input[type="checkbox"] {
+      width: 25px;
+      height: 25px;
+      cursor: pointer;
+      accent-color: #667eea;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.1em;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      margin-top: 20px;
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+    }
+    
+    .no-students {
+      background: rgba(255, 193, 7, 0.1);
+      border: 2px solid rgba(255, 193, 7, 0.3);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 1.1em;
+      color: #856404;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Mark Attendance</h1>
+      <a href="/" class="back-link">← Back to Home</a>
+    </div>
+
+    <div class="card">
+      {% if not students %}
+        <p class="no-students"><b>No students found. Add students first.</b></p>
+      {% else %}
+      <form method="post">
+        <div class="date-picker">
+          <label>Date:
+            <input type="date" name="date" value="{{ today }}" required>
+          </label>
+        </div>
+
+        <table>
+          <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Present?</th>
+          </tr>
+          {% for s in students %}
+          <tr>
+            <td>{{ s["roll_no"] }}</td>
+            <td>{{ s["name"] }}</td>
+            <td>
+              <input type="checkbox" name="present_ids" value="{{ s['id'] }}">
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+        <button type="submit">Save Attendance</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
